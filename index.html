@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英語詞彙學習平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            background: #fff3cd;
+        }
+
+        .mode-btn {
+            padding: 15px 30px;
+            border: 3px solid #ffc107;
+            background: white;
+            color: #856404;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: #ffc107;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .mode-btn.active {
+            background: #ffc107;
+            color: white;
+        }
+
+        .content-area {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .word-title {
+            font-size: 2.5em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .speaker-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speaker-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .translation {
+            font-size: 1.5em;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .example-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .example-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .example-text {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .example-en {
+            color: #2c3e50;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .example-zh {
+            color: #7f8c8d;
+            font-size: 1em;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-hint {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .flashcard-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .quiz-question {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-question h3 {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .quiz-option {
+            padding: 15px 20px;
+            background: white;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .quiz-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .word-title {
+                font-size: 1.8em;
+            }
+
+            .nav-tabs {
+                gap: 5px;
+            }
+
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+            }
+
+            .flashcard {
+                height: 250px;
+            }
+
+            .flashcard-word {
+                font-size: 2em;
+            }
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .category-card.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .word-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .word-item:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .word-item-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .word-item-trans {
+            color: #7f8c8d;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 英語詞彙學習平台</h1>
+            <p class="subtitle">互動學習 · 輕鬆記憶 · 隨時測驗</p>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('browse')">📖 瀏覽學習</button>
+            <button class="mode-btn" onclick="switchMode('flashcard')">🎴 閃卡記憶</button>
+            <button class="mode-btn" onclick="switchMode('quiz')">✍️ 測驗檢測</button>
+        </div>
+
+        <div class="content-area" id="contentArea">
+            <!-- 內容將由 JavaScript 動態生成 -->
+        </div>
+    </div>
+
+    <script>
+        const vocabularyData = {
+            "日常與職場溝通": [
+                {word: "prompt", translation: "提示；促使", examples: ["The notification prompted me to update the software.", "通知提示我更新軟體。", "She needed a prompt to remember the password.", "她需要提示才能記起密碼。"]},
+                {word: "clarify", translation: "澄清；闡明", examples: ["Could you clarify what you mean by that?", "你能澄清那是什麼意思嗎？", "The manager clarified the new policy.", "經理闡明了新政策。"]},
+                {word: "clarity", translation: "清晰；明確", examples: ["The report lacks clarity.", "這份報告缺乏清晰度。", "She explained with great clarity.", "她解釋得非常清楚。"]},
+                {word: "anticipate", translation: "預期；預料", examples: ["We anticipate a busy weekend.", "我們預期週末會很忙。", "The company anticipates higher profits.", "公司預期會有更高的利潤。"]},
+                {word: "resilient", translation: "有韌性的；適應力強的", examples: ["She is resilient in the face of challenges.", "她在面對挑戰時很有韌性。", "The economy proved resilient.", "經濟證明具有韌性。"]},
+                {word: "pragmatic", translation: "務實的；實際的", examples: ["We need a pragmatic approach.", "我們需要務實的方法。", "He's known for his pragmatic solutions.", "他以務實的解決方案聞名。"]},
+                {word: "calendar", translation: "日曆；行事曆", examples: ["Check your calendar for availability.", "查看你的行事曆確認空檔。", "I marked the date on my calendar.", "我在日曆上標記了日期。"]},
+                {word: "abandon", translation: "放棄；拋棄", examples: ["They had to abandon the project.", "他們不得不放棄這個專案。", "Don't abandon your dreams.", "不要放棄你的夢想。"]},
+                {word: "embark", translation: "開始；著手", examples: ["She embarked on a new career.", "她開始了新的職業生涯。", "They embarked on an adventure.", "他們展開了一場冒險。"]},
+                {word: "contend with", translation: "應對；處理", examples: ["We have to contend with many difficulties.", "我們必須應對許多困難。", "The team contends with tight deadlines.", "團隊要處理緊迫的期限。"]},
+                {word: "surpass", translation: "超越；勝過", examples: ["Sales surpassed expectations.", "銷售超出預期。", "She surpassed all her competitors.", "她超越了所有競爭對手。"]},
+                {word: "revive", translation: "復興；使復甦", examples: ["The new policy revived the economy.", "新政策振興了經濟。", "They are trying to revive old traditions.", "他們試圖復興舊傳統。"]},
+                {word: "equitable", translation: "公平的；公正的", examples: ["We need an equitable solution.", "我們需要公平的解決方案。", "The distribution was equitable.", "分配是公正的。"]},
+                {word: "discreet", translation: "謹慎的；低調的", examples: ["Please be discreet about this matter.", "請對此事保持謹慎。", "He made a discreet exit.", "他低調地離開了。"]},
+                {word: "spontaneous", translation: "自發的；即興的", examples: ["It was a spontaneous decision.", "這是個自發的決定。", "She's known for her spontaneous nature.", "她以自發的性格聞名。"]},
+                {word: "intently", translation: "專心地；專注地", examples: ["She listened intently to the lecture.", "她專心聽講。", "He stared intently at the screen.", "他專注地盯著螢幕。"]},
+                {word: "convene", translation: "召集；召開", examples: ["The committee will convene tomorrow.", "委員會明天召開會議。", "They convened an emergency meeting.", "他們召開了緊急會議。"]},
+                {word: "mend", translation: "修補；改善", examples: ["She mended the torn shirt.", "她修補了破損的襯衫。", "They tried to mend their relationship.", "他們試圖改善關係。"]},
+                {word: "bolster", translation: "支持；加強", examples: ["The news bolstered confidence.", "這則消息增強了信心。", "We need to bolster our defenses.", "我們需要加強防禦。"]},
+                {word: "looming", translation: "逼近的；隱約可見的", examples: ["A crisis is looming.", "危機正在逼近。", "The deadline is looming.", "截止日期即將到來。"]},
+                {word: "slash", translation: "削減；大幅降低", examples: ["The company slashed prices.", "公司大幅降價。", "They slashed the budget.", "他們削減了預算。"]},
+                {word: "thrive", translation: "繁榮；茁壯成長", examples: ["The business is thriving.", "生意興隆。", "Children thrive in supportive environments.", "孩子在支持性環境中茁壯成長。"]},
+                {word: "dedicated", translation: "專注的；盡心盡力的", examples: ["She's a dedicated teacher.", "她是位敬業的老師。", "He's dedicated to his work.", "他對工作盡心盡力。"]},
+                {word: "cache", translation: "隱藏處；快取記憶體", examples: ["Clear your browser cache.", "清除瀏覽器快取。", "They found a cache of weapons.", "他們發現了一處武器藏匿點。"]},
+                {word: "infer", translation: "推斷；推論", examples: ["We can infer from the data.", "我們可以從數據推斷。", "What can you infer from this?", "你能從中推論出什麼？"]},
+                {word: "disguise", translation: "偽裝；掩飾", examples: ["He wore a disguise.", "他進行了偽裝。", "She couldn't disguise her disappointment.", "她無法掩飾失望。"]},
+                {word: "genuine", translation: "真誠的；真實的", examples: ["He showed genuine concern.", "他表現出真誠的關心。", "Is this a genuine antique?", "這是真品古董嗎？"]},
+                {word: "radically", translation: "根本地；徹底地", examples: ["The system changed radically.", "系統發生了根本改變。", "Their views differ radically.", "他們的觀點截然不同。"]},
+                {word: "astray", translation: "迷路；誤入歧途", examples: ["Don't lead them astray.", "不要把他們引入歧途。", "The package went astray.", "包裹寄丟了。"]},
+                {word: "astonished", translation: "驚訝的；震驚的", examples: ["I was astonished by the news.", "我對這個消息感到震驚。", "She looked astonished.", "她看起來很驚訝。"]},
+                {word: "triumph", translation: "勝利；成功", examples: ["It was a great triumph.", "這是一次偉大的勝利。", "She triumphed over adversity.", "她戰勝了逆境。"]},
+                {word: "manifold", translation: "多種多樣的；多方面的", examples: ["The benefits are manifold.", "好處是多方面的。", "He has manifold talents.", "他有多種才能。"]},
+                {word: "endure", translation: "忍受；持久", examples: ["She endured great hardship.", "她忍受了巨大的困難。", "This building has endured for centuries.", "這座建築已經屹立數百年。"]},
+                {word: "theoretically", translation: "理論上；從理論上講", examples: ["Theoretically, it should work.", "理論上它應該可行。", "It's theoretically possible.", "這在理論上是可能的。"]},
+                {word: "rolling out", translation: "推出；展開", examples: ["They're rolling out a new product.", "他們正在推出新產品。", "The update is rolling out gradually.", "更新正在逐步推出。"]},
+                {word: "show you the ropes", translation: "教你訣竅；指導入門", examples: ["I'll show you the ropes.", "我會教你訣竅。", "Someone will show you the ropes on your first day.", "第一天會有人指導你。"]},
+                {word: "stance", translation: "立場；姿態", examples: ["What's your stance on this issue?", "你對這個問題的立場是什麼？", "He took a firm stance.", "他採取了堅定的立場。"]},
+                {word: "reshuffle", translation: "改組；重新洗牌", examples: ["The cabinet reshuffle was unexpected.", "內閣改組出乎意料。", "They reshuffled the management team.", "他們重組了管理團隊。"]},
+                {word: "acquaint", translation: "使熟悉；使了解", examples: ["Let me acquaint you with the procedure.", "讓我向你介紹程序。", "She acquainted herself with the new system.", "她熟悉了新系統。"]},
+                {word: "unveiled", translation: "揭露；公開", examples: ["The company unveiled its new product.", "公司公開了新產品。", "The statue was unveiled yesterday.", "雕像昨天揭幕。"]},
+                {word: "painstaking", translation: "艱苦的；費力的", examples: ["It was painstaking work.", "這是費力的工作。", "She did painstaking research.", "她進行了艱苦的研究。"]},
+                {word: "brewing", translation: "醞釀；正在形成", examples: ["Trouble is brewing.", "麻煩正在醞釀。", "A storm is brewing.", "暴風雨正在形成。"]},
+                {word: "imminent", translation: "即將發生的；迫在眉睫的", examples: ["Danger is imminent.", "危險迫在眉睫。", "An announcement is imminent.", "公告即將發布。"]},
+                {word: "deter", translation: "阻止；威懾", examples: ["Nothing could deter him.", "沒有什麼能阻止他。", "The alarm deters thieves.", "警報可以威懾小偷。"]},
+                {word: "evade", translation: "逃避；規避", examples: ["He tried to evade the question.", "他試圖逃避這個問題。", "They evaded capture.", "他們逃脫了追捕。"]},
+                {word: "cunning", translation: "狡猾的；精明的", examples: ["He's a cunning negotiator.", "他是個精明的談判者。", "It was a cunning plan.", "這是個狡猾的計劃。"]},
+                {word: "clinch", translation: "達成；確定", examples: ["They clinched the deal.", "他們達成了交易。", "That clinched it for me.", "那讓我下定決心。"]},
+                {word: "roam", translation: "漫遊；閒逛", examples: ["They roamed the streets.", "他們在街上閒逛。", "Animals roam freely here.", "動物在這裡自由漫遊。"]},
+                {word: "on course", translation: "在正軌上；按計劃進行", examples: ["The project is on course.", "專案正按計劃進行。", "We're on course to finish on time.", "我們正按計劃準時完成。"]},
+                {word: "skipper", translation: "船長；隊長", examples: ["The skipper steered the boat.", "船長駕駛船隻。", "He's the team's skipper.", "他是隊長。"]}
+            ],
+            "學術與科學（含醫療、公衛）": [
+                {word: "clinician", translation: "臨床醫生", examples: ["The clinician examined the patient.", "臨床醫生檢查了病人。", "She works as a clinician.", "她是一名臨床醫生。"]},
+                {word: "seizures", translation: "癲癇發作；痙攣", examples: ["He suffers from seizures.", "他患有癲癇。", "The medication prevents seizures.", "藥物可以預防癲癇發作。"]},
+                {word: "cholera", translation: "霍亂", examples: ["Cholera is a waterborne disease.", "霍亂是一種水傳播疾病。", "The outbreak of cholera was contained.", "霍亂疫情得到控制。"]},
+                {word: "cognition", translation: "認知；認知能力", examples: ["The drug affects cognition.", "這種藥物影響認知。", "Cognition declines with age.", "認知能力隨年齡下降。"]},
+                {word: "cognitive", translation: "認知的", examples: ["Cognitive function is important.", "認知功能很重要。", "He has cognitive impairment.", "他有認知障礙。"]},
+                {word: "pandemic", translation: "大流行病", examples: ["The pandemic affected millions.", "疫情影響了數百萬人。", "We must prepare for future pandemics.", "我們必須為未來的大流行病做準備。"]},
+                {word: "sanitation", translation: "衛生設施；公共衛生", examples: ["Poor sanitation causes disease.", "衛生條件差會導致疾病。", "Sanitation workers are essential.", "環衛工人至關重要。"]},
+                {word: "methane", translation: "甲烷", examples: ["Methane is a greenhouse gas.", "甲烷是一種溫室氣體。", "Cows produce methane.", "牛會產生甲烷。"]},
+                {word: "compost", translation: "堆肥", examples: ["We compost our food waste.", "我們把廚餘製成堆肥。", "Compost enriches the soil.", "堆肥能使土壤肥沃。"]},
+                {word: "congestive heart failure", translation: "充血性心臟衰竭", examples: ["He was diagnosed with congestive heart failure.", "他被診斷出充血性心臟衰竭。", "Treatment can manage congestive heart failure.", "治療可以控制充血性心臟衰竭。"]},
+                {word: "polycythaemia", translation: "紅血球增多症", examples: ["Polycythaemia can be dangerous.", "紅血球增多症可能很危險。", "The patient has polycythaemia.", "病人患有紅血球增多症。"]},
+                {word: "surrogacy", translation: "代孕", examples: ["Surrogacy laws vary by country.", "代孕法律因國家而異。", "She considered surrogacy.", "她考慮過代孕。"]},
+                {word: "localised anaesthetic", translation: "局部麻醉", examples: ["They used a localised anaesthetic.", "他們使用了局部麻醉。", "Localised anaesthetic numbs the area.", "局部麻醉會使該區域麻木。"]},
+                {word: "genocide", translation: "種族滅絕", examples: ["Genocide is a war crime.", "種族滅絕是戰爭罪。", "The genocide shocked the world.", "種族滅絕震驚了世界。"]},
+                {word: "typhoid", translation: "傷寒", examples: ["Typhoid spreads through contaminated water.", "傷寒通過受污染的水傳播。", "She was vaccinated against typhoid.", "她接種了傷寒疫苗。"]},
+                {word: "premature", translation: "早產的；過早的", examples: ["The baby was premature.", "嬰兒早產。", "It's premature to celebrate.", "現在慶祝為時過早。"]},
+                {word: "prolactin", translation: "催乳激素", examples: ["Prolactin stimulates milk production.", "催乳激素刺激乳汁分泌。", "High prolactin levels can indicate problems.", "催乳激素水平高可能表示有問題。"]},
+                {word: "lactation", translation: "哺乳期；泌乳", examples: ["Lactation begins after childbirth.", "分娩後開始哺乳。", "Lactation consultants help new mothers.", "泌乳顧問幫助新手媽媽。"]},
+                {word: "immunisation", translation: "免疫接種", examples: ["Immunisation protects against diseases.", "免疫接種可預防疾病。", "Children need regular immunisation.", "兒童需要定期免疫接種。"]},
+                {word: "dementia", translation: "失智症；痴呆", examples: ["Dementia affects memory.", "失智症影響記憶。", "She cares for dementia patients.", "她照顧失智症患者。"]},
+                {word: "aberration", translation: "偏差；異常", examples: ["This is just an aberration.", "這只是個異常現象。", "Genetic aberrations can cause disease.", "基因異常可能導致疾病。"]},
+                {word: "slurry", translation: "泥漿；漿液", examples: ["The slurry was mixed carefully.", "泥漿被仔細混合。", "Farm slurry can pollute water.", "農場泥漿會污染水源。"]},
+                {word: "induced", translation: "誘發的；人工引產的", examples: ["Labor was induced.", "進行了人工引產。", "The induced coma helped recovery.", "誘導昏迷有助於恢復。"]},
+                {word: "preliminary", translation: "初步的；預備的", examples: ["These are preliminary results.", "這些是初步結果。", "Preliminary tests were conducted.", "進行了初步測試。"]},
+                {word: "drought-resistant", translation: "抗旱的", examples: ["They planted drought-resistant crops.", "他們種植抗旱作物。", "Drought-resistant plants survive with less water.", "抗旱植物用更少的水就能存活。"]},
+                {word: "debilitating", translation: "使衰弱的；使虛弱的", examples: ["The disease is debilitating.", "這種疾病使人衰弱。", "She suffered debilitating pain.", "她遭受使人虛弱的痛苦。"]},
+                {word: "crippling", translation: "嚴重損害的；致殘的", examples: ["The debt was crippling.", "債務嚴重損害經濟。", "He had crippling arthritis.", "他患有嚴重的關節炎。"]},
+                {word: "vessel", translation: "血管；容器；船", examples: ["Blood flows through vessels.", "血液通過血管流動。", "The vessel sailed at dawn.", "船隻在黎明時啟航。"]},
+                {word: "xerox", translation: "影印；複印", examples: ["Can you xerox this document?", "你能影印這份文件嗎？", "I need to make a xerox.", "我需要複印一份。"]},
+                {word: "traumatic", translation: "創傷的；痛苦的", examples: ["It was a traumatic experience.", "這是一次創傷經歷。", "She suffered traumatic injuries.", "她遭受創傷性傷害。"]},
+                {word: "redundancy", translation: "冗餘；裁員", examples: ["Redundancy protects against failure.", "冗餘可防止故障。", "He faced redundancy.", "他面臨被裁員。"]},
+                {word: "hyphae", translation: "菌絲", examples: ["Fungal hyphae spread underground.", "真菌菌絲在地下蔓延。", "The hyphae form a network.", "菌絲形成網絡。"]},
+                {word: "fungi", translation: "真菌（複數）", examples: ["Fungi decompose organic matter.", "真菌分解有機物。", "Some fungi are edible.", "有些真菌可食用。"]},
+                {word: "subterranean", translation: "地下的", examples: ["They discovered subterranean caves.", "他們發現了地下洞穴。", "The subterranean system is complex.", "地下系統很複雜。"]},
+                {word: "pigment", translation: "色素；顏料", examples: ["Skin pigment protects from UV.", "皮膚色素可防紫外線。", "The artist mixed pigments.", "藝術家混合顏料。"]},
+                {word: "serene", translation: "寧靜的；平靜的", examples: ["The lake was serene.", "湖面寧靜。", "She felt serene.", "她感到平靜。"]},
+                {word: "stamina", translation: "耐力；持久力", examples: ["Marathon runners need stamina.", "馬拉松選手需要耐力。", "He built up his stamina.", "他增強了持久力。"]},
+                {word: "depleted", translation: "耗盡的；枯竭的", examples: ["Resources are depleted.", "資源已耗盡。", "Her energy was depleted.", "她的精力耗盡了。"]},
+                {word: "predator", translation: "捕食者；掠奪者", examples: ["Lions are apex predators.", "獅子是頂級捕食者。", "The predator stalked its prey.", "捕食者追蹤獵物。"]},
+                {word: "tsunami", translation: "海嘯", examples: ["The tsunami devastated the coast.", "海嘯摧毀了海岸。", "Tsunami warnings were issued.", "發布了海嘯警報。"]}
+            ],
+            "社會與政策、法律": [
+                {word: "litigation", translation: "訴訟", examples: ["The litigation lasted years.", "訴訟持續多年。", "They avoided costly litigation.", "他們避免了昂貴的訴訟。"]},
+                {word: "de-escalation", translation: "降級；緩和", examples: ["De-escalation techniques are important.", "緩和技巧很重要。", "Police used de-escalation tactics.", "警方使用了緩和戰術。"]},
+                {word: "fraudulent", translation: "欺詐的；詐騙的", examples: ["The claim was fraudulent.", "這項索賠是欺詐的。", "Fraudulent activities were detected.", "發現了詐騙活動。"]},
+                {word: "credentials", translation: "資格證明；證書", examples: ["Check his credentials.", "檢查他的資格證明。", "Her credentials are impressive.", "她的資歷令人印象深刻。"]},
+                {word: "contempt", translation: "蔑視；藐視法庭", examples: ["He showed contempt for the rules.", "他藐視規則。", "She was held in contempt of court.", "她被判藐視法庭。"]},
+                {word: "hostility", translation: "敵意；敵對", examples: ["There was open hostility.", "有公開的敵意。", "They faced hostility.", "他們面對敵意。"]},
+                {word: "philanthropy", translation: "慈善事業；博愛", examples: ["He's known for his philanthropy.", "他以慈善事業聞名。", "Philanthropy can change lives.", "慈善事業可以改變生活。"]},
+                {word: "contaminate", translation: "污染；弄髒", examples: ["Don't contaminate the water.", "不要污染水源。", "The site was contaminated.", "場地受到污染。"]},
+                {word: "lockdown", translation: "封鎖；封城", examples: ["The city went into lockdown.", "城市進入封鎖。", "Lockdown measures were strict.", "封鎖措施很嚴格。"]},
+                {word: "premeditation", translation: "預謀", examples: ["The crime showed premeditation.", "這起犯罪顯示出預謀。", "It was murder with premeditation.", "這是蓄意謀殺。"]},
+                {word: "denounce", translation: "譴責；告發", examples: ["They denounced the policy.", "他們譴責這項政策。", "She denounced the corruption.", "她告發了腐敗。"]},
+                {word: "conservation", translation: "保護；保育", examples: ["Wildlife conservation is crucial.", "野生動物保護至關重要。", "Energy conservation saves money.", "節能省錢。"]},
+                {word: "loopholes", translation: "漏洞；空子", examples: ["They exploited legal loopholes.", "他們利用法律漏洞。", "Close the loopholes.", "堵住漏洞。"]},
+                {word: "concessions", translation: "讓步；特許權", examples: ["Both sides made concessions.", "雙方都做出了讓步。", "The government granted concessions.", "政府給予特許權。"]},
+                {word: "hard fact", translation: "確鑿事實", examples: ["These are hard facts.", "這些是確鑿的事實。", "You can't argue with hard facts.", "你無法否認確鑿的事實。"]},
+                {word: "crackdown", translation: "鎮壓；嚴厲打擊", examples: ["The crackdown was swift.", "鎮壓迅速。", "A crackdown on crime began.", "開始嚴厲打擊犯罪。"]},
+                {word: "clampdown", translation: "取締；壓制", examples: ["The clampdown was controversial.", "取締引起爭議。", "They imposed a clampdown.", "他們實施了壓制。"]},
+                {word: "abrogate", translation: "廢除；取消", examples: ["The treaty was abrogated.", "條約被廢除。", "They abrogated the agreement.", "他們取消了協議。"]},
+                {word: "provocation", translation: "挑釁；激怒", examples: ["He acted without provocation.", "他無故採取行動。", "The provocation was deliberate.", "挑釁是蓄意的。"]},
+                {word: "effect change", translation: "實現改變", examples: ["We need to effect change.", "我們需要實現改變。", "She effected real change.", "她實現了真正的改變。"]},
+                {word: "treasure trove", translation: "寶庫；寶藏", examples: ["The library is a treasure trove.", "圖書館是個寶庫。", "They found a treasure trove of information.", "他們發現了資訊寶庫。"]},
+                {word: "electricity grid", translation: "電網", examples: ["The electricity grid is outdated.", "電網已過時。", "Renewable energy feeds the electricity grid.", "可再生能源供應電網。"]},
+                {word: "pecking order", translation: "等級制度；啄食順序", examples: ["There's a clear pecking order.", "有明確的等級制度。", "He's at the top of the pecking order.", "他在等級制度的頂端。"]}
+            ],
+            "情緒與性格描寫": [
+                {word: "tenacious", translation: "頑強的；堅持不懈的", examples: ["She's a tenacious competitor.", "她是個頑強的競爭者。", "His tenacious attitude helped him succeed.", "他堅持不懈的態度幫助他成功。"]},
+                {word: "cynical", translation: "憤世嫉俗的；懷疑的", examples: ["He's cynical about politics.", "他對政治抱持懷疑態度。", "Her cynical remarks upset people.", "她憤世嫉俗的評論讓人不高興。"]},
+                {word: "timid", translation: "膽小的；羞怯的", examples: ["The child is very timid.", "這個孩子很膽小。", "Don't be timid, speak up!", "不要膽怯，大聲說出來！"]},
+                {word: "frail", translation: "虛弱的；脆弱的", examples: ["The elderly woman looked frail.", "老婦人看起來很虛弱。", "His health is frail.", "他的健康狀況脆弱。"]},
+                {word: "fascinated", translation: "著迷的；被吸引的", examples: ["I'm fascinated by this topic.", "我對這個話題很著迷。", "She was fascinated by the story.", "她被這個故事吸引。"]},
+                {word: "invincible", translation: "無敵的；不可戰勝的", examples: ["He felt invincible.", "他覺得自己無敵。", "The team seemed invincible.", "這支隊伍似乎不可戰勝。"]},
+                {word: "auspicious", translation: "吉利的；有利的", examples: ["It was an auspicious start.", "這是個吉利的開始。", "The signs are auspicious.", "徵兆是有利的。"]},
+                {word: "reckless", translation: "魯莽的；不顧後果的", examples: ["His driving was reckless.", "他的駕駛很魯莽。", "Don't be reckless with money.", "不要對金錢不顧後果。"]},
+                {word: "remorseless", translation: "無情的；冷酷的", examples: ["The killer was remorseless.", "兇手冷酷無情。", "She showed remorseless determination.", "她表現出無情的決心。"]},
+                {word: "awed", translation: "敬畏的；驚嘆的", examples: ["We were awed by the sight.", "我們對這景象感到驚嘆。", "The audience sat awed.", "觀眾坐著肅然起敬。"]},
+                {word: "hatred", translation: "仇恨；憎恨", examples: ["His hatred was evident.", "他的仇恨很明顯。", "Hatred only breeds more hatred.", "仇恨只會滋生更多仇恨。"]},
+                {word: "intimidating", translation: "令人生畏的；恐嚇的", examples: ["He has an intimidating presence.", "他有令人生畏的氣場。", "The task seemed intimidating.", "這項任務似乎令人生畏。"]},
+                {word: "spooky", translation: "陰森的；令人毛骨悚然的", examples: ["The house looks spooky.", "這房子看起來很陰森。", "It was a spooky experience.", "這是一次令人毛骨悚然的經歷。"]},
+                {word: "urge", translation: "強烈欲望；衝動", examples: ["I felt an urge to laugh.", "我有強烈的笑的衝動。", "She resisted the urge.", "她抵制了這種衝動。"]},
+                {word: "colossal", translation: "巨大的；龐大的", examples: ["It was a colossal mistake.", "這是個巨大的錯誤。", "The statue is colossal.", "這座雕像很龐大。"]},
+                {word: "insatiable", translation: "貪得無厭的；永不滿足的", examples: ["He has an insatiable appetite.", "他有貪得無厭的胃口。", "Her curiosity is insatiable.", "她的好奇心永不滿足。"]},
+                {word: "fuming", translation: "冒煙的；大怒的", examples: ["She was absolutely fuming.", "她氣得要命。", "He left fuming with anger.", "他怒氣沖沖地離開。"]},
+                {word: "shivering", translation: "發抖的；顫抖的", examples: ["I was shivering with cold.", "我冷得發抖。", "The dog stood shivering.", "狗站著顫抖。"]},
+                {word: "patronising", translation: "屈尊俯就的；自以為是的", examples: ["His tone was patronising.", "他的語氣很屈尊俯就。", "Don't be patronising.", "不要自以為是。"]},
+                {word: "vigilant", translation: "警惕的；警覺的", examples: ["Stay vigilant.", "保持警惕。", "She's always vigilant.", "她總是很警覺。"]},
+                {word: "fearful", translation: "害怕的；可怕的", examples: ["He was fearful of the dark.", "他害怕黑暗。", "It was a fearful situation.", "這是個可怕的情況。"]},
+                {word: "fearsome", translation: "可怕的；令人畏懼的", examples: ["The beast was fearsome.", "這隻野獸很可怕。", "He has a fearsome reputation.", "他有令人畏懼的名聲。"]},
+                {word: "sneaky", translation: "鬼鬼祟祟的；狡猾的", examples: ["That was sneaky of you.", "你真是鬼鬼祟祟。", "He's known for sneaky tactics.", "他以狡猾的策略聞名。"]},
+                {word: "plausible", translation: "似是而非的；貌似合理的", examples: ["His excuse sounds plausible.", "他的藉口聽起來合理。", "It's a plausible explanation.", "這是個貌似合理的解釋。"]},
+                {word: "reckon", translation: "認為；估計", examples: ["I reckon it'll rain.", "我認為會下雨。", "What do you reckon?", "你認為如何？"]},
+                {word: "tumultuous", translation: "喧囂的；動盪的", examples: ["It was a tumultuous period.", "那是個動盪的時期。", "The crowd gave tumultuous applause.", "人群給予喧囂的掌聲。"]},
+                {word: "explicit", translation: "明確的；詳細的", examples: ["The instructions were explicit.", "指示很明確。", "She was explicit about her wishes.", "她明確表達了願望。"]},
+                {word: "notorious", translation: "臭名昭著的；聲名狼藉的", examples: ["He's a notorious criminal.", "他是個臭名昭著的罪犯。", "The area is notorious for crime.", "這個地區因犯罪而聲名狼藉。"]},
+                {word: "tacit", translation: "心照不宣的；默示的", examples: ["There was tacit agreement.", "有心照不宣的協議。", "He gave tacit approval.", "他默示同意。"]},
+                {word: "grim", translation: "嚴峻的；令人沮喪的", examples: ["The situation looks grim.", "情況看起來很嚴峻。", "She had a grim expression.", "她表情嚴峻。"]},
+                {word: "obsessed", translation: "著迷的；痴迷的", examples: ["He's obsessed with work.", "他對工作痴迷。", "She's obsessed with cleanliness.", "她對清潔很著迷。"]},
+                {word: "blissful", translation: "極樂的；幸福的", examples: ["They spent blissful days together.", "他們一起度過了幸福的日子。", "She was in blissful ignorance.", "她處於幸福的無知中。"]},
+                {word: "irritating", translation: "令人惱怒的；刺激的", examples: ["His habit is irritating.", "他的習慣令人惱怒。", "The noise is irritating.", "這噪音很刺激。"]},
+                {word: "trivial", translation: "瑣碎的；不重要的", examples: ["It's a trivial matter.", "這是瑣碎的事。", "Don't worry about trivial things.", "不要擔心不重要的事。"]},
+                {word: "pedantic", translation: "學究氣的；賣弄學問的", examples: ["He's too pedantic.", "他太學究氣了。", "Her style is pedantic.", "她的風格很賣弄學問。"]},
+                {word: "priceless", translation: "無價的；極珍貴的", examples: ["The artwork is priceless.", "這件藝術品無價。", "That moment was priceless.", "那個時刻極其珍貴。"]},
+                {word: "comical", translation: "滑稽的；好笑的", examples: ["The situation was comical.", "這情況很滑稽。", "He looked comical.", "他看起來很好笑。"]},
+                {word: "bemusement", translation: "困惑；茫然", examples: ["She looked at him in bemusement.", "她困惑地看著他。", "There was general bemusement.", "普遍感到茫然。"]},
+                {word: "imposing", translation: "壯觀的；給人深刻印象的", examples: ["The building is imposing.", "這座建築很壯觀。", "He has an imposing figure.", "他的身材令人印象深刻。"]},
+                {word: "incongruous", translation: "不協調的；不一致的", examples: ["The pairing seemed incongruous.", "這種配對似乎不協調。", "It was an incongruous sight.", "這是個不一致的景象。"]},
+                {word: "sleazy", translation: "骯髒的；低級的", examples: ["The motel was sleazy.", "這家汽車旅館很骯髒。", "He's a sleazy character.", "他是個低級的人物。"]},
+                {word: "hasty", translation: "匆忙的；輕率的", examples: ["Don't make hasty decisions.", "不要做輕率的決定。", "It was a hasty retreat.", "這是匆忙的撤退。"]},
+                {word: "blatant", translation: "公然的；露骨的", examples: ["It was blatant discrimination.", "這是公然的歧視。", "His lies were blatant.", "他的謊言很露骨。"]},
+                {word: "ambition", translation: "雄心；抱負", examples: ["She has great ambition.", "她有遠大的抱負。", "His ambition drives him.", "他的雄心驅使他。"]},
+                {word: "aspiration", translation: "渴望；抱負", examples: ["Education is her aspiration.", "教育是她的渴望。", "They have high aspirations.", "他們有崇高的抱負。"]},
+                {word: "audacious", translation: "大膽的；無畏的", examples: ["It was an audacious plan.", "這是個大膽的計劃。", "She's audacious in her approach.", "她的方法很無畏。"]},
+                {word: "willpower", translation: "意志力", examples: ["It takes willpower to quit.", "戒掉需要意志力。", "She has strong willpower.", "她有強大的意志力。"]},
+                {word: "genuinely", translation: "真誠地；真正地", examples: ["I'm genuinely sorry.", "我真誠地抱歉。", "She genuinely cares.", "她真正關心。"]},
+                {word: "malicious", translation: "惡意的；惡毒的", examples: ["It was a malicious rumor.", "這是個惡意的謠言。", "He had malicious intent.", "他有惡毒的意圖。"]},
+                {word: "downsides", translation: "缺點；不利方面", examples: ["Every plan has downsides.", "每個計劃都有缺點。", "Consider the downsides.", "考慮不利方面。"]},
+                {word: "cheeky", translation: "厚臉皮的；放肆的", examples: ["Don't be cheeky!", "不要厚臉皮！", "He gave a cheeky smile.", "他露出放肆的微笑。"]},
+                {word: "feral", translation: "野性的；兇猛的", examples: ["The cat had gone feral.", "這隻貓變野了。", "Feral animals are dangerous.", "野性動物很危險。"]}
+            ],
+            "媒體與網絡文化": [
+                {word: "clickbait", translation: "點擊誘餌；標題黨", examples: ["That headline is pure clickbait.", "那個標題純粹是標題黨。", "Avoid clickbait articles.", "避免點擊誘餌文章。"]},
+                {word: "go viral", translation: "瘋傳；爆紅", examples: ["The video went viral.", "這段影片瘋傳。", "Her post went viral overnight.", "她的貼文一夜爆紅。"]},
+                {word: "phishing", translation: "網路釣魚；詐騙", examples: ["Beware of phishing emails.", "小心網路釣魚郵件。", "Phishing scams are common.", "網路釣魚詐騙很常見。"]},
+                {word: "hashtag", translation: "主題標籤；井號標籤", examples: ["Use a hashtag to trend.", "使用主題標籤來趨勢。", "The hashtag went viral.", "這個標籤瘋傳了。"]},
+                {word: "sceptical", translation: "懷疑的；多疑的", examples: ["I'm sceptical about that claim.", "我對那個說法持懷疑態度。", "She's naturally sceptical.", "她天生多疑。"]},
+                {word: "sceptics", translation: "懷疑論者", examples: ["Sceptics questioned the findings.", "懷疑論者質疑研究結果。", "Even sceptics were convinced.", "即使是懷疑論者也被說服了。"]},
+                {word: "misogynist", translation: "厭女者；仇女者", examples: ["He's a known misogynist.", "他是知名的厭女者。", "Misogynist attitudes are harmful.", "仇女態度是有害的。"]},
+                {word: "sneak peek", translation: "搶先看；預覽", examples: ["Here's a sneak peek.", "這裡是搶先看。", "We got a sneak peek at the new product.", "我們搶先預覽了新產品。"]},
+                {word: "canoodle", translation: "親熱；擁抱接吻", examples: ["The couple were canoodling.", "這對情侶在親熱。", "They were caught canoodling.", "他們被抓到在擁抱接吻。"]},
+                {word: "spoilers", translation: "劇透", examples: ["No spoilers, please!", "請不要劇透！", "The review contains spoilers.", "評論包含劇透。"]},
+                {word: "censor", translation: "審查；檢查", examples: ["They tried to censor the report.", "他們試圖審查報告。", "The film was heavily censored.", "這部電影被嚴格審查。"]},
+                {word: "mockery", translation: "嘲笑；嘲弄", examples: ["He made a mockery of the system.", "他嘲弄了這個制度。", "It's a mockery of justice.", "這是對正義的嘲笑。"]},
+                {word: "ridicule", translation: "嘲笑；嘲諷", examples: ["Don't ridicule others.", "不要嘲笑別人。", "He faced public ridicule.", "他面對公眾的嘲諷。"]},
+                {word: "buzzkill", translation: "掃興的人或事", examples: ["Don't be such a buzzkill!", "不要這麼掃興！", "The news was a total buzzkill.", "這個消息完全掃興。"]},
+                {word: "ghosting", translation: "突然消失；玩消失", examples: ["He's been ghosting me.", "他一直在對我玩消失。", "Ghosting is rude.", "突然消失很沒禮貌。"]},
+                {word: "sci‑fi", translation: "科幻（science fiction 的縮寫）", examples: ["I love sci-fi movies.", "我喜歡科幻電影。", "It's a classic sci-fi novel.", "這是經典科幻小說。"]},
+                {word: "take the bait", translation: "上當；中計", examples: ["Don't take the bait.", "不要上當。", "He took the bait.", "他中計了。"]},
+                {word: "whopping", translation: "巨大的；驚人的", examples: ["It cost a whopping amount.", "花費了驚人的金額。", "That's a whopping lie.", "那是個彌天大謊。"]},
+                {word: "notoriously", translation: "眾所周知地；臭名昭著地", examples: ["He's notoriously unreliable.", "他眾所周知地不可靠。", "The area is notoriously dangerous.", "這個地區臭名昭著地危險。"]}
+            ],
+            "旅遊與地理": [
+                {word: "monument", translation: "紀念碑；古蹟", examples: ["We visited ancient monuments.", "我們參觀了古代遺跡。", "The monument is historic.", "這座紀念碑具有歷史意義。"]},
+                {word: "estuary", translation: "河口；三角灣", examples: ["The estuary is rich in wildlife.", "河口野生動物豐富。", "Ships pass through the estuary.", "船隻穿過河口。"]},
+                {word: "reefs", translation: "礁；礁石", examples: ["Coral reefs are endangered.", "珊瑚礁瀕臨滅絕。", "The ship hit the reefs.", "船撞上了礁石。"]},
+                {word: "majestic", translation: "雄偉的；壯麗的", examples: ["The mountains are majestic.", "山脈很雄偉。", "It was a majestic sight.", "這是壯麗的景象。"]},
+                {word: "Thames", translation: "泰晤士河", examples: ["The Thames flows through London.", "泰晤士河流經倫敦。", "We walked along the Thames.", "我們沿著泰晤士河散步。"]},
+                {word: "pasture", translation: "牧場；草地", examples: ["Cows grazed in the pasture.", "牛在牧場吃草。", "The pasture is lush.", "牧場很茂盛。"]}
+            ],
+            "歷史與文化（含宗教、考古、典章）": [
+                {word: "excavation", translation: "挖掘；發掘", examples: ["The excavation revealed artifacts.", "挖掘發現了文物。", "Archaeological excavation continues.", "考古發掘仍在繼續。"]},
+                {word: "rituals", translation: "儀式；典禮", examples: ["Ancient rituals were performed.", "進行了古老的儀式。", "Religious rituals are important.", "宗教儀式很重要。"]},
+                {word: "relics", translation: "遺物；遺跡", examples: ["They found ancient relics.", "他們發現了古代遺物。", "The museum displays relics.", "博物館展示遺跡。"]},
+                {word: "rector", translation: "校長；教區長", examples: ["The rector gave a speech.", "校長發表了演講。", "He served as rector.", "他擔任教區長。"]},
+                {word: "pageantry", translation: "盛大場面；華麗表演", examples: ["The coronation was full of pageantry.", "加冕典禮充滿華麗場面。", "We enjoyed the pageantry.", "我們欣賞了盛大表演。"]},
+                {word: "aesthetic", translation: "美學的；審美的", examples: ["The design has aesthetic appeal.", "設計具有美學吸引力。", "She appreciates aesthetic beauty.", "她欣賞審美之美。"]},
+                {word: "transcendent", translation: "超越的；卓越的", examples: ["The experience was transcendent.", "這次經歷是超越的。", "His music is transcendent.", "他的音樂很卓越。"]},
+                {word: "ballads", translation: "民謠；敘事歌曲", examples: ["Folk ballads tell stories.", "民間敘事歌曲講述故事。", "She sang traditional ballads.", "她唱傳統民謠。"]},
+                {word: "repertoire", translation: "全部劇目；才能", examples: ["The singer has a wide repertoire.", "歌手有廣泛的曲目。", "His repertoire includes classics.", "他的劇目包括經典作品。"]},
+                {word: "crooner", translation: "低吟歌手；情歌歌手", examples: ["He's a famous crooner.", "他是著名的低吟歌手。", "The crooner performed classics.", "情歌歌手表演經典曲目。"]},
+                {word: "embellishments", translation: "裝飾；潤飾", examples: ["The story needs no embellishments.", "故事不需要潤飾。", "Musical embellishments were added.", "加入了音樂裝飾。"]}
+            ],
+            "企業與管理": [
+                {word: "backlog", translation: "積壓的工作；待辦事項", examples: ["We have a huge backlog.", "我們有大量積壓的工作。", "Clear the backlog first.", "先清理待辦事項。"]},
+                {word: "executives", translation: "高管；行政人員", examples: ["The executives met yesterday.", "高管昨天開會。", "Senior executives approved the plan.", "高層管理人員批准了計劃。"]},
+                {word: "scout", translation: "物色；尋找", examples: ["We need to scout new talent.", "我們需要物色新人才。", "They scout for locations.", "他們尋找地點。"]},
+                {word: "stagnation", translation: "停滯；不景氣", examples: ["Economic stagnation is a concern.", "經濟停滯令人擔憂。", "The company faces stagnation.", "公司面臨停滯。"]},
+                {word: "tycoon", translation: "大亨；巨富", examples: ["He's a business tycoon.", "他是商業大亨。", "The tycoon invested millions.", "巨富投資了數百萬。"]},
+                {word: "stint", translation: "任期；工作期間", examples: ["After a stint abroad, he returned.", "在國外工作一段時間後，他回來了。", "She had a brief stint in marketing.", "她在行銷部門短暫任職。"]},
+                {word: "referee", translation: "裁判；仲裁人", examples: ["The referee made a fair call.", "裁判做出了公正的判決。", "Who will referee the match?", "誰來當比賽裁判？"]}
+            ],
+            "口語片語與慣用語": [
+                {word: "on the spur of the moment", translation: "一時衝動；突然心血來潮", examples: ["We decided on the spur of the moment.", "我們一時衝動做了決定。", "It was a spur of the moment decision.", "這是個突然心血來潮的決定。"]},
+                {word: "face the music", translation: "接受懲罰；承擔後果", examples: ["You'll have to face the music.", "你必須承擔後果。", "He faced the music for his mistakes.", "他為錯誤承擔後果。"]},
+                {word: "make the most of it", translation: "充分利用；盡力而為", examples: ["Make the most of your time here.", "充分利用你在這裡的時間。", "We'll make the most of it.", "我們會盡力而為。"]},
+                {word: "weather the storm", translation: "渡過難關；經受住考驗", examples: ["They weathered the storm together.", "他們一起渡過了難關。", "The company weathered the storm.", "公司經受住了考驗。"]},
+                {word: "cut them some slack", translation: "寬容；放寬要求", examples: ["Cut him some slack, he's new.", "對他寬容點，他是新人。", "Can you cut me some slack?", "你能放寬要求嗎？"]},
+                {word: "it stands to reason", translation: "合乎情理；理所當然", examples: ["It stands to reason that he's tired.", "他累了是合乎情理的。", "It stands to reason.", "這理所當然。"]},
+                {word: "bang on about", translation: "喋喋不休；嘮叨", examples: ["Stop banging on about it.", "別再喋喋不休了。", "He's always banging on about politics.", "他總是嘮叨政治。"]},
+                {word: "keep at bay", translation: "防止；牽制", examples: ["Keep problems at bay.", "防止問題發生。", "They kept the enemy at bay.", "他們牽制了敵人。"]},
+                {word: "on alert", translation: "處於警戒狀態", examples: ["Police are on high alert.", "警方處於高度警戒。", "Stay on alert.", "保持警戒。"]},
+                {word: "out with the old, in with the new", translation: "除舊佈新", examples: ["Out with the old, in with the new!", "除舊佈新！", "It's time for out with the old.", "是時候除舊了。"]},
+                {word: "Freudian slip", translation: "佛洛伊德式失言；口誤", examples: ["That was a Freudian slip.", "那是個佛洛伊德式失言。", "His Freudian slip revealed his thoughts.", "他的口誤透露了想法。"]},
+                {word: "cling on to", translation: "緊緊抓住；堅持", examples: ["Don't cling on to the past.", "不要緊緊抓住過去。", "She clings on to hope.", "她堅持希望。"]},
+                {word: "pep talk", translation: "鼓勵的話；激勵談話", examples: ["The coach gave a pep talk.", "教練給了激勵談話。", "I need a pep talk.", "我需要鼓勵的話。"]},
+                {word: "get on", translation: "相處；進展", examples: ["They get on well.", "他們相處得很好。", "How are you getting on?", "你進展如何？"]},
+                {word: "white lies", translation: "善意的謊言；小謊", examples: ["Sometimes white lies are okay.", "有時善意的謊言是可以的。", "It was just a white lie.", "這只是個小謊。"]},
+                {word: "go cold turkey", translation: "突然戒除；突然停止", examples: ["He went cold turkey on smoking.", "他突然戒菸。", "Going cold turkey is tough.", "突然戒除很難。"]},
+                {word: "retail therapy", translation: "購物療法", examples: ["I need some retail therapy.", "我需要購物療法。", "Retail therapy makes her feel better.", "購物療法讓她感覺好些。"]},
+                {word: "buyer's remorse", translation: "買家懊悔", examples: ["I have buyer's remorse.", "我有買家懊悔。", "Avoid buyer's remorse by thinking carefully.", "仔細思考以避免買家懊悔。"]},
+                {word: "pay off", translation: "還清；取得成功", examples: ["Hard work pays off.", "努力工作會取得成功。", "I need to pay off the debt.", "我需要還清債務。"]},
+                {word: "paid for", translation: "已付款；付出代價", examples: ["The meal is already paid for.", "餐費已經付了。", "He paid for his mistakes.", "他為錯誤付出代價。"]},
+                {word: "cough up", translation: "勉強付出；交出", examples: ["Cough up the money!", "交出錢來！", "He had to cough up for repairs.", "他不得不付修理費。"]},
+                {word: "face up to", translation: "勇敢面對；正視", examples: ["You need to face up to reality.", "你需要正視現實。", "Face up to your problems.", "勇敢面對你的問題。"]},
+                {word: "That's right up your street", translation: "那正合你意；那正是你的專長", examples: ["This job is right up your street.", "這份工作正合你意。", "That's right up his street.", "那正是他的專長。"]},
+                {word: "latch onto", translation: "纏住；抓住不放", examples: ["He latched onto the idea.", "他抓住了這個想法。", "Don't let them latch onto you.", "不要讓他們纏住你。"]},
+                {word: "tread lightly", translation: "小心行事；謹慎處理", examples: ["Tread lightly with this topic.", "這個話題要小心處理。", "You should tread lightly.", "你應該謹慎行事。"]},
+                {word: "eat your heart out", translation: "羨慕嫉妒；好好看著", examples: ["Eat your heart out!", "好好羨慕吧！", "She said eat your heart out to her rival.", "她對對手說好好看著。"]},
+                {word: "fat chance", translation: "不太可能；機會渺茫", examples: ["Fat chance of that happening!", "那不太可能發生！", "You have a fat chance.", "你機會渺茫。"]},
+                {word: "on the go", translation: "忙碌；在移動中", examples: ["I'm always on the go.", "我總是很忙碌。", "She's constantly on the go.", "她持續在移動中。"]},
+                {word: "hang in the balance", translation: "懸而未決；岌岌可危", examples: ["The future hangs in the balance.", "未來懸而未決。", "His life hung in the balance.", "他的生命岌岌可危。"]},
+                {word: "fall for", translation: "愛上；上當", examples: ["I fell for her immediately.", "我立刻愛上了她。", "Don't fall for that trick.", "不要上那個當。"]},
+                {word: "swipe", translation: "滑動；偷竊", examples: ["Swipe left to delete.", "向左滑動刪除。", "Someone swiped my wallet.", "有人偷了我的錢包。"]},
+                {word: "vanish into thin air", translation: "消失得無影無蹤", examples: ["He vanished into thin air.", "他消失得無影無蹤。", "The money vanished into thin air.", "錢消失得無影無蹤。"]},
+                {word: "busking", translation: "街頭賣藝；街頭表演", examples: ["He makes money busking.", "他靠街頭表演賺錢。", "They were busking in the subway.", "他們在地鐵裡街頭賣藝。"]},
+                {word: "toss and turn", translation: "輾轉反側；難以入睡", examples: ["I tossed and turned all night.", "我整晚輾轉反側。", "She was tossing and turning.", "她難以入睡。"]},
+                {word: "come to terms with", translation: "接受；妥協", examples: ["He came to terms with his loss.", "他接受了失去。", "You need to come to terms with it.", "你需要妥協。"]},
+                {word: "give it a go", translation: "試一試；嘗試", examples: ["Why not give it a go?", "為什麼不試一試？", "I'll give it a go.", "我會嘗試。"]},
+                {word: "crumbs", translation: "天啊；糟糕（感嘆詞）", examples: ["Crumbs! I forgot.", "天啊！我忘了。", "Crumbs, that's expensive!", "糟糕，那太貴了！"]},
+                {word: "start from scratch", translation: "從零開始；白手起家", examples: ["We had to start from scratch.", "我們必須從零開始。", "He built it from scratch.", "他白手起家建立的。"]},
+                {word: "stands the test of time", translation: "經得起時間考驗", examples: ["This design stands the test of time.", "這個設計經得起時間考驗。", "True art stands the test of time.", "真正的藝術經得起時間考驗。"]},
+                {word: "Achilles heel", translation: "阿基里斯之踵；致命弱點", examples: ["His temper is his Achilles heel.", "他的脾氣是他的致命弱點。", "Every plan has an Achilles heel.", "每個計劃都有弱點。"]},
+                {word: "a shock to the system", translation: "巨大衝擊；震撼", examples: ["The cold was a shock to the system.", "寒冷是個巨大衝擊。", "Starting work was a shock to the system.", "開始工作是個震撼。"]},
+                {word: "fight tooth and nail", translation: "竭盡全力；拼命戰鬥", examples: ["They fought tooth and nail.", "他們竭盡全力戰鬥。", "She'll fight tooth and nail for her rights.", "她會拼命爭取權利。"]}
+            ],
+            "其他專門術語": [
+                {word: "cryptography", translation: "密碼學；加密術", examples: ["Cryptography protects data.", "密碼學保護資料。", "She studies cryptography.", "她研究密碼學。"]},
+                {word: "cryptocurrency", translation: "加密貨幣", examples: ["Bitcoin is a cryptocurrency.", "比特幣是一種加密貨幣。", "Cryptocurrency is volatile.", "加密貨幣很不穩定。"]},
+                {word: "cross-contamination", translation: "交叉污染", examples: ["Avoid cross-contamination in the kitchen.", "避免廚房中的交叉污染。", "Cross-contamination spreads bacteria.", "交叉污染傳播細菌。"]},
+                {word: "liposuction", translation: "抽脂手術", examples: ["She had liposuction.", "她做了抽脂手術。", "Liposuction removes fat.", "抽脂手術去除脂肪。"]},
+                {word: "plastic surgery", translation: "整形手術", examples: ["Plastic surgery is common now.", "整形手術現在很普遍。", "He considered plastic surgery.", "他考慮過整形手術。"]},
+                {word: "sedation", translation: "鎮靜；鎮靜劑", examples: ["The patient is under sedation.", "病人接受鎮靜。", "Light sedation was used.", "使用了輕度鎮靜劑。"]},
+                {word: "social media influencer", translation: "社交媒體網紅；意見領袖", examples: ["She's a social media influencer.", "她是社交媒體網紅。", "Influencers promote brands.", "意見領袖推廣品牌。"]},
+                {word: "genre", translation: "類型；體裁", examples: ["What genre do you prefer?", "你喜歡什麼類型？", "Horror is my favorite genre.", "恐怖是我最喜歡的體裁。"]},
+                {word: "thesaurus", translation: "同義詞詞典", examples: ["Use a thesaurus for synonyms.", "使用同義詞詞典查找同義詞。", "The thesaurus is helpful.", "同義詞詞典很有用。"]},
+                {word: "analogue", translation: "類似物；模擬的", examples: ["This is an analogue clock.", "這是個模擬時鐘。", "The analogue is outdated.", "類似物已過時。"]},
+                {word: "threads", translation: "線程；討論串", examples: ["Check the discussion threads.", "查看討論串。", "Multiple threads are running.", "多個線程正在運行。"]},
+                {word: "epic", translation: "史詩般的；壯麗的", examples: ["That was an epic movie.", "那是部史詩般的電影。", "It was an epic journey.", "這是次壯麗的旅程。"]},
+                {word: "mingling", translation: "混合；交際", examples: ["She enjoys mingling at parties.", "她喜歡在派對上社交。", "The colors are mingling.", "顏色正在混合。"]},
+                {word: "palaeontologist", translation: "古生物學家", examples: ["The palaeontologist found fossils.", "古生物學家發現了化石。", "She's a renowned palaeontologist.", "她是著名的古生物學家。"]},
+                {word: "tyrannosaurus", translation: "暴龍", examples: ["Tyrannosaurus Rex was huge.", "暴龍雷克斯體型巨大。", "The tyrannosaurus was a predator.", "暴龍是捕食者。"]}
+            ]
+        };
+
+        let currentMode = 'browse';
+        let currentCategory = Object.keys(vocabularyData)[0];
+        let currentWordIndex = 0;
+        let flashcardFlipped = false;
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'browse') {
+                showBrowseMode();
+            } else if (mode === 'flashcard') {
+                showFlashcardMode();
+            } else if (mode === 'quiz') {
+                initQuiz();
+            }
+        }
+
+        function showBrowseMode() {
+            const content = document.getElementById('contentArea');
+            let html = '<div class="category-grid">';
+            
+            Object.keys(vocabularyData).forEach(cat => {
+                html += `<div class="category-card ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</div>`;
+            });
+            
+            html += '</div><div class="word-list" id="wordList"></div>';
+            content.innerHTML = html;
+            displayWords();
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            showBrowseMode();
+        }
+
+        function displayWords() {
+            const wordList = document.getElementById('wordList');
+            let html = '';
+            
+            vocabularyData[currentCategory].forEach((item, index) => {
+                html += `
+                    <div class="word-item" onclick="showWordDetail(${index})">
+                        <div class="word-item-title">${item.word}</div>
+                        <div class="word-item-trans">${item.translation}</div>
+                    </div>
+                `;
+            });
+            
+            wordList.innerHTML = html;
+        }
+
+        function showWordDetail(index) {
+            const item = vocabularyData[currentCategory][index];
+            const content = document.getElementById('contentArea');
+            
+            let html = `
+                <button class="control-btn" onclick="showBrowseMode()" style="margin-bottom: 20px;">← 返回列表</button>
+                <div class="word-card">
+                    <div class="word-header">
+                        <div class="word-title">${item.word}</div>
+                        <button class="speaker-btn" onclick="speakText('${item.word}')">
+                            🔊 發音
+                        </button>
+                    </div>
+                    <div class="translation">${item.translation}</div>
+                    <div class="example-section">
+                        <h3 style="margin-bottom: 15px;">例句</h3>
+            `;
+            
+            for (let i = 0; i < item.examples.length; i += 2) {
+                html += `
+                    <div class="example-item">
+                        <div class="example-text">
+                            <div class="example-en">${item.examples[i]}</div>
+                            <div class="example-zh">${item.examples[i + 1]}</div>
+                        </div>
+                        <button class="speaker-btn" onclick="speakText('${item.examples[i].replace(/'/g, "\\'")}')">🔊</button>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        function showFlashcardMode() {
+            const allWords = [];
+            Object.keys(vocabularyData).forEach(cat => {
+                vocabularyData[cat].forEach(item => {
+                    allWords.push({...item, category: cat});
+                });
+            });
+            
+            // 隨機排序
+            allWords.sort(() => Math.random() - 0.5);
+            window.flashcardWords = allWords;
+            currentWordIndex = 0;
+            flashcardFlipped = false;
+            displayFlashcard();
+        }
+
+        function displayFlashcard() {
+            const content = document.getElementById('contentArea');
+            const words = window.flashcardWords;
+            const item = words[currentWordIndex];
+            
+            let html = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(currentWordIndex / words.length) * 100}%"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 1.1em;">第 ${currentWordIndex + 1} / ${words.length} 個詞彙</p>
+                </div>
+                
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="flashcard-face flashcard-front">
+                            <div class="flashcard-word">${item.word}</div>
+                            <button class="speaker-btn" onclick="event.stopPropagation(); speakText('${item.word}')">
+                                🔊 聽發音
+                            </button>
+                            <div class="flashcard-hint">點擊查看翻譯</div>
+                        </div>
+                        <div class="flashcard-face flashcard-back">
+                            <div class="flashcard-word">${item.translation}</div>
+                            <div style="margin-top: 20px; font-size: 1em; opacity: 0.9;">
+                                ${item.examples[0]}<br>
+                                <span style="font-size: 0.9em;">${item.examples[1]}</span>
+                            </div>
+                            <div class="flashcard-hint">點擊返回</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flashcard-controls">
+                    <button class="control-btn" onclick="previousCard()" ${currentWordIndex === 0 ? 'disabled' : ''}>
+                        ← 上一個
+                    </button>
+                    <button class="control-btn" onclick="nextCard()" ${currentWordIndex === words.length - 1 ? 'disabled' : ''}>
+                        下一個 →
+                    </button>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            card.classList.toggle('flipped');
+        }
+
+        function previousCard() {
+            if (currentWordIndex > 0) {
+                currentWordIndex--;
+                flashcardFlipped = false;
+                displayFlashcard();
+            }
+        }
+
+        function nextCard() {
+            const words = window.flashcardWords;
+            if (currentWordIndex < words.length - 1) {
+                currentWordIndex++;
+                flashcardFlipped = false;
+                displayFlashcard();
+            }
+        }
+
+        function initQuiz() {
+            const allWords = [];
+            Object.keys(vocabularyData).forEach(cat => {
+                vocabularyData[cat].forEach(item => {
+                    allWords.push(item);
+                });
+            });
+            
+            // 隨機選擇10個詞彙
+            allWords.sort(() => Math.random() - 0.5);
+            quizQuestions = allWords.slice(0, 10);
+            currentQuizIndex = 0;
+            quizScore = 0;
+            displayQuizQuestion();
+        }
+
+        function displayQuizQuestion() {
+            const content = document.getElementById('contentArea');
+            const item = quizQuestions[currentQuizIndex];
+            
+            // 生成選項（包括正確答案和3個錯誤答案）
+            const allWords = [];
+            Object.keys(vocabularyData).forEach(cat => {
+                vocabularyData[cat].forEach(w => {
+                    if (w.word !== item.word) allWords.push(w);
+                });
+            });
+            
+            allWords.sort(() => Math.random() - 0.5);
+            const options = [item, ...allWords.slice(0, 3)];
+            options.sort(() => Math.random() - 0.5);
+            
+            let html = `
+                <div class="quiz-container">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(currentQuizIndex / quizQuestions.length) * 100}%"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 1.1em;">題目 ${currentQuizIndex + 1} / ${quizQuestions.length}</p>
+                        <p style="font-size: 1.2em; font-weight: bold; color: #667eea;">目前分數：${quizScore} / ${currentQuizIndex}</p>
+                    </div>
+                    
+                    <div class="quiz-question">
+                        <h3>「${item.word}」的中文意思是？</h3>
+                        <button class="speaker-btn" onclick="speakText('${item.word}')" style="margin-bottom: 20px;">
+                            🔊 聽發音
+                        </button>
+                        <div class="quiz-options" id="quizOptions">
+            `;
+            
+            options.forEach((opt, index) => {
+                html += `
+                    <div class="quiz-option" onclick="checkAnswer(${index}, '${item.translation}', '${opt.translation}')">
+                        ${opt.translation}
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        function checkAnswer(selectedIndex, correctAnswer, selectedAnswer) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (selectedAnswer === correctAnswer) {
+                options[selectedIndex].classList.add('correct');
+                quizScore++;
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                // 標示正確答案
+                options.forEach((opt, idx) => {
+                    if (opt.textContent.trim() === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            setTimeout(() => {
+                if (currentQuizIndex < quizQuestions.length - 1) {
+                    currentQuizIndex++;
+                    displayQuizQuestion();
+                } else {
+                    showQuizResult();
+                }
+            }, 2000);
+        }
+
+        function showQuizResult() {
+            const content = document.getElementById('contentArea');
+            const percentage = (quizScore / quizQuestions.length * 100).toFixed(0);
+            
+            let html = `
+                <div class="quiz-container">
+                    <div class="quiz-result">
+                        <h2>🎉 測驗完成！</h2>
+                        <div class="quiz-score">${quizScore} / ${quizQuestions.length}</div>
+                        <p style="font-size: 1.5em;">正確率：${percentage}%</p>
+                        <p style="font-size: 1.2em; margin-top: 20px;">
+                            ${percentage >= 80 ? '太棒了！繼續保持！💪' : 
+                              percentage >= 60 ? '不錯！再接再厲！👍' : 
+                              '加油！多練習就會進步！📚'}
+                        </p>
+                        <button class="control-btn" onclick="initQuiz()" style="margin-top: 30px; font-size: 1.1em;">
+                            再測驗一次
+                        </button>
+                        <button class="control-btn" onclick="showBrowseMode()" style="margin-top: 10px; font-size: 1.1em;">
+                            返回學習
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('您的瀏覽器不支援語音功能');
+            }
+        }
+
+        // 初始化
+        window.onload = function() {
+            showBrowseMode();
+        };
+    </script>
+</body>
+</html>
